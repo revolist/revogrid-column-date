@@ -298,7 +298,7 @@ test('shows a stored early year without silently changing its century', async ({
   expect(await grid.evaluate(el => el.source[0].date)).toBe('0099-01-01');
 });
 
-test('clicking outside or pressing Escape dismisses the calendar and preserves the draft', async ({ page }) => {
+test('returning to the input or pressing Escape dismisses the calendar and preserves the draft', async ({ page }) => {
   const input = await open(page, '?localized&bounded');
   await input.fill('2026-11');
   await page.keyboard.press('Alt+ArrowDown');
@@ -309,7 +309,7 @@ test('clicking outside or pressing Escape dismisses the calendar and preserves t
   await expect(picker.getByRole('button', { name: 'Schließen' })).toHaveCount(0);
   await expect(picker.getByRole('gridcell', { name: /13\. November 2026/ })).toBeDisabled();
 
-  await page.mouse.click(5, 5);
+  await input.click();
   await expect(picker).toBeHidden();
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('2026-11-__');
@@ -452,4 +452,15 @@ test('month-first mask replaces individual date parts and opens the edited date'
   await expect(page.getByRole('grid', { name: /December 2026/ })).toBeVisible();
   await page.getByRole('gridcell', { name: /25 December 2026/ }).click();
   await expect.poll(() => page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-12-25');
+});
+
+
+test('calendar does not block interaction with controls outside the grid', async ({ page }) => {
+  const input = await open(page);
+  await page.locator('.revo-date-toggle').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Outside action' }).click({ timeout: 2000 });
+  await expect(page.getByRole('button', { name: 'Clicked' })).toBeFocused();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-11-11');
 });

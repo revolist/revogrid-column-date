@@ -14,6 +14,7 @@ export class ColumnEditor implements EditorBase {
   private picker?: HTMLElement;
   private toggle?: HTMLButtonElement;
   private initialized = false;
+  private restoreInputFocus = false;
 
   element?: HTMLElement | null;
   editCell?: EditCell;
@@ -133,7 +134,8 @@ export class ColumnEditor implements EditorBase {
       this.saveCallback(this.storageValue(selected));
     });
 
-    dialog.showModal();
+    dialog.show();
+    dialog.ownerDocument.addEventListener('pointerdown', this.onOutsidePointerDown, true);
     this.toggle?.setAttribute('aria-expanded', 'true');
     const anchor = revoFloat.getBoundingClientRect();
     const { width, height } = dialog.getBoundingClientRect();
@@ -146,11 +148,18 @@ export class ColumnEditor implements EditorBase {
     dialog.style.left = `${Math.max(0, Math.min(left, viewport.clientWidth - width))}px`;
   };
 
+  private onOutsidePointerDown = (event: PointerEvent) => {
+    if (!this.dialog?.open || this.dialog.contains(event.target as Node) || this.toggle?.contains(event.target as Node)) return;
+    this.dialog.close();
+  };
+
   private onCalendarClose = () => {
     if (this.dialog?.open) return;
+    this.dialog?.ownerDocument.removeEventListener('pointerdown', this.onOutsidePointerDown, true);
     if (this.picker) unmountCalendar(this.picker);
     this.toggle?.setAttribute('aria-expanded', 'false');
-    this.input?.focus({ preventScroll: true });
+    if (this.restoreInputFocus) this.input?.focus({ preventScroll: true });
+    this.restoreInputFocus = false;
   };
 
   private onInput = (event: InputEvent) => {
@@ -247,6 +256,7 @@ export class ColumnEditor implements EditorBase {
   }
 
   disconnectedCallback() {
+    this.dialog?.ownerDocument.removeEventListener('pointerdown', this.onOutsidePointerDown, true);
     this.input = undefined;
     this.dialog?.close();
     if (this.picker) unmountCalendar(this.picker);
@@ -317,24 +327,28 @@ export class ColumnEditor implements EditorBase {
           disabled: column.disabled,
           innerHTML: calendarIcon,
           ref: (el: HTMLButtonElement) => { this.toggle = el; },
-          onClick: this.openCalendar,
+          onClick: () => {
+            if (this.dialog?.open) {
+              this.restoreInputFocus = true;
+              this.dialog.close();
+            } else this.openCalendar();
+          },
         }),
         h('dialog', {
           class: 'revo-date-dialog',
           'aria-label': text.calendarHeading ?? label,
           ref: (el: HTMLDialogElement) => { this.dialog = el; },
-          onKeyDown: (event: KeyboardEvent) => event.stopPropagation(),
+          onKeyDown: (event: KeyboardEvent) => {
+            event.stopPropagation();
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              this.restoreInputFocus = true;
+              this.dialog?.close();
+            }
+          },
           onMouseUp: (event: MouseEvent) => event.stopPropagation(),
           onTouchEnd: (event: TouchEvent) => event.stopPropagation(),
           onClose: this.onCalendarClose,
-          onClick: (event: MouseEvent) => {
-            if (event.target === this.dialog) {
-              const { top, right, bottom, left } = this.dialog.getBoundingClientRect();
-              if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-                this.dialog.close();
-              }
-            }
-          },
         }, [
           h('div', { ref: (el: HTMLElement) => { this.picker = el; } }),
         ]),

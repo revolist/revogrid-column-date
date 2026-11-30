@@ -50,6 +50,7 @@
 
 .revo-date-dialog {
     position: fixed;
+    z-index: 10002;
     inset: 0 auto auto 0;
     margin: 0;
     padding: 12px;
@@ -66,10 +67,6 @@
 /* Focus remains visible on the calendar's interactive controls. */
 .revo-date-dialog .revo-calendar:focus {
     outline: none;
-}
-
-.revo-date-dialog::backdrop {
-    background: transparent;
 }
 
 revogr-data .calendar {
