@@ -4,7 +4,7 @@ void defineCustomElements();
 const grid = document.querySelector('revo-grid')!;
 const params = new URLSearchParams(location.search);
 const legacyForm = document.createElement('form');
-legacyForm.id = 'date-form';
+if (!params.has('noFormId')) legacyForm.id = 'date-form';
 if (params.has('legacy')) document.body.append(legacyForm);
 grid.columnTypes = { date: new DateColumn() };
 grid.columns = [
@@ -33,6 +33,8 @@ grid.columns = [
       format: (date: Date) => `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`,
     } } : {}),
     ...(params.has('mask') ? { inputMask: 'YYYY-MM-DD' } : {}),
+    ...(params.has('slashMonth') ? { inputMask: 'MM/DD/YYYY' } : {}),
+    ...(params.has('slashDay') ? { inputMask: 'DD/MM/YYYY' } : {}),
     ...(params.has('monthFirst') ? { inputMask: 'MM/DD/YYYY', dateAdapter: {
       parse: (text: string, create: (y: string, m: string, d: string) => Date) => {
         const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);

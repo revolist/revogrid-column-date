@@ -464,3 +464,31 @@ test('calendar does not block interaction with controls outside the grid', async
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(await page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-11-11');
 });
+
+
+for (const [query, initial, edited] of [
+  ['slashMonth', '11/11/2026', '12/25/2026'],
+  ['slashDay', '11/11/2026', '25/12/2026'],
+] as const) {
+  test(`${query} mask parses without a custom adapter`, async ({ page }) => {
+    const input = await open(page, `?${query}`);
+    await expect(input).toHaveValue(initial);
+    await page.keyboard.press('Enter');
+    await expect(input).toHaveCount(0);
+    await page.locator('[data-rgrow="0"][data-rgcol="0"]').first().dblclick();
+    await input.fill(edited);
+    await page.locator('.revo-date-toggle').click();
+    await expect(page.getByRole('grid', { name: /December 2026/ })).toBeVisible();
+    await page.getByRole('gridcell', { name: /25 December 2026/ }).click();
+    await expect.poll(() => page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-12-25');
+  });
+}
+
+test('appendTo associates the date with a form that has no id', async ({ page }) => {
+  const input = await open(page, '?calendar&legacy&noFormId');
+  const form = page.locator('form');
+  expect(await form.evaluate(el => new FormData(el as HTMLFormElement).get('start-date'))).toBe('2026-11-11');
+  await page.keyboard.press('Escape');
+  await input.press('Escape');
+  await expect(form.locator('input[name="start-date"]')).toHaveCount(0);
+});

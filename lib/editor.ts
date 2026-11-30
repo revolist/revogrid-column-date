@@ -10,6 +10,7 @@ import type { DateConfig } from './type';
 export class ColumnEditor implements EditorBase {
   private revoFloat?: HTMLElement;
   private input?: HTMLInputElement;
+  private formInput?: HTMLInputElement;
   private dialog?: HTMLDialogElement;
   private picker?: HTMLElement;
   private toggle?: HTMLButtonElement;
@@ -101,6 +102,9 @@ export class ColumnEditor implements EditorBase {
         this.dialog.classList.toggle('revo-date-editor-dark', style.colorScheme === 'dark');
       }
       parent.append(this.dialog);
+    }
+    if (appendTo instanceof HTMLFormElement && !appendTo.id && this.formInput && this.formInput.parentElement !== appendTo) {
+      appendTo.append(this.formInput);
     }
     if (this.initialized) return;
     this.initialized = true;
@@ -209,7 +213,11 @@ export class ColumnEditor implements EditorBase {
   };
 
   private getDate(text: string) {
-    const date = this.adapter.parse(text, createDate);
+    const mask = this.keyboardFirst && !this.data.column.dateAdapter ? this.inputMask : false;
+    const parts = mask && mask !== 'YYYY-MM-DD' ? /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text) : null;
+    const date = parts
+      ? isoAdapter.parse(`${parts[3]}-${mask === 'MM/DD/YYYY' ? parts[1] : parts[2]}-${mask === 'MM/DD/YYYY' ? parts[2] : parts[1]}`, createDate)
+      : this.adapter.parse(text, createDate);
     if (!isDate(date) || date.getFullYear() < 100 || date.getFullYear() > 9999) return undefined;
     const value = isoDate(date);
     const column = this.data.column;
@@ -258,6 +266,8 @@ export class ColumnEditor implements EditorBase {
   disconnectedCallback() {
     this.dialog?.ownerDocument.removeEventListener('pointerdown', this.onOutsidePointerDown, true);
     this.input = undefined;
+    this.formInput?.remove();
+    this.formInput = undefined;
     this.dialog?.close();
     if (this.picker) unmountCalendar(this.picker);
     this.dialog?.remove();
@@ -314,7 +324,10 @@ export class ColumnEditor implements EditorBase {
         h('input', {
           type: 'hidden',
           form,
-          ref: (el: HTMLInputElement) => { if (el && form) el.setAttribute('form', form); },
+          ref: (el: HTMLInputElement) => {
+            this.formInput = el;
+            if (el && form) el.setAttribute('form', form);
+          },
           name: column.name ?? 'date',
           value: this.originalIsoValue,
         }),
