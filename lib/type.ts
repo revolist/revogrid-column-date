@@ -14,12 +14,12 @@ export interface DateConfig extends ColumnDataSchemaModel {
   column: ColumnRegular & {
     // if you wish to operate Date types
     valueAsDate?: boolean;
-    /** Defaults to true. False enables staged, keyboard-first date entry. */
+    /** Defaults to false for staged keyboard-first editing. Set true to open the calendar immediately. */
     openCalendarOnEdit?: boolean;
     /** Select the existing value on entry; defaults to true in keyboard-first mode. */
     selectOnFocus?: boolean;
-    /** Insert ISO separators during keyboard-first typing. Use without a custom dateAdapter. */
-    inputMask?: 'YYYY-MM-DD';
+    /** Defaults to YYYY-MM-DD for the default adapter. Set false to disable or provide a mask matching your dateAdapter. */
+    inputMask?: 'YYYY-MM-DD' | 'MM/DD/YYYY' | 'DD/MM/YYYY' | false;
     appendTo?: 'body' | Element;
     /** Optional adapter used to parse and format the date editor input. */
     dateAdapter?: DateAdapter;

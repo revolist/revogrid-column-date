@@ -35,22 +35,3 @@ export const isoAdapter: DateAdapter = {
 export function parseIsoDate(value: string | undefined) {
   return value ? isoAdapter.parse(value, createDate) : undefined;
 }
-
-/** Keep entered separators and caret positions stable while accepting compact ISO digits. */
-export function maskDateInput(input: HTMLInputElement): void {
-  const text = input.value;
-  if (!/^[\d-]*$/.test(text)) return;
-  const digits = text.replace(/-/g, '');
-  if (digits.length > 8) return;
-  const caret = input.selectionStart ?? text.length;
-  const before = text.slice(0, caret).replace(/-/g, '').length;
-  const formatted =
-    digits.slice(0, 4) +
-    (digits.length > 4 ? '-' + digits.slice(4, 6) : '') +
-    (digits.length > 6 ? '-' + digits.slice(6, 8) : '');
-  if (formatted !== text) {
-    input.value = formatted;
-    const next = before + (before > 4 ? 1 : 0) + (before > 6 ? 1 : 0);
-    input.setSelectionRange(next, next);
-  }
-}

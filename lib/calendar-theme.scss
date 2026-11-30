@@ -1,7 +1,12 @@
 @use '@revolist/ui/styles/_theme.scss' as theme;
+@use '@revolist/ui/styles/_cell-editor-frame.scss' as frame;
 
-// The floating editor sits outside the grid and needs its own UI tokens.
 .revo-date-editor {
+    @include frame.cell-editor-frame;
+}
+
+// The calendar sits outside the grid and needs its own UI tokens.
+.revo-date-dialog {
     @include theme.rv-ui-light-tokens;
 
     &.revo-date-editor-dark {
