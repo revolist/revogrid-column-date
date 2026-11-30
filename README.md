@@ -28,15 +28,14 @@ const columnTypes = { 'date': new Plugin() };
 
 ## Keyboard-first date entry
 
-Keep the calendar closed when editing starts and select the existing input value:
+Dates are editable from the keyboard with an ISO date mask by default:
 
 ```ts
 const columns = [{
   prop: 'date',
   columnType: 'date',
-  openCalendarOnEdit: false,
   selectOnFocus: true,
-  inputMask: 'YYYY-MM-DD',
+  inputMask: 'YYYY-MM-DD', // Set false to disable, or use MM/DD/YYYY or DD/MM/YYYY.
 }];
 ```
 
@@ -45,10 +44,9 @@ Tab saves and moves right, Shift+Tab moves left, and Escape cancels. Typing is
 staged until commit. The existing calendar button remains available. Alt+Down also opens the calendar from the
 input. Dismissing the calendar restores focus to the input and keeps the draft.
 
-`openCalendarOnEdit` defaults to `true`, preserving calendar-first editing.
+`openCalendarOnEdit` defaults to `false`. Set it to `true` for calendar-first editing.
 `selectOnFocus` defaults to `true` in keyboard-first mode; set it to `false` to
-keep the caret without selecting. `inputMask` is optional in keyboard-first mode and uses ISO input
-formatting; omit it when supplying a custom `dateAdapter`.
+keep the caret without selecting. `inputMask` defaults to ISO for the default adapter. Set it to `false` to disable masking. Custom `dateAdapter` values are unmasked unless a matching mask is configured. With a mask, the editor selects a date part for direct replacement; use the left and right arrow keys to move between parts. Empty positions remain visible and incomplete dates cannot be saved.
 
 Keyboard commits validate complete dates in years 0100 through 9999 and respect
 `required`, `min`, `max`, and `isDateDisabled`. Invalid drafts stay editable.

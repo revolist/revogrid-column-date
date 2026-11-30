@@ -8,7 +8,7 @@ export const ColumnRenderer = (
   h: HyperFunc<VNode>,
   { value, column, model, prop }: DateConfig,
 ) => {
-  const display = column.openCalendarOnEdit === false && isDate(value)
+  const display = column.openCalendarOnEdit !== true && isDate(value)
     ? utcDate(value)
     : value?.toString();
   return [
@@ -24,7 +24,7 @@ export const ColumnRenderer = (
         });
         const target = e.target as Element;
         const grid = target.closest('revo-grid');
-        if (grid && column.openCalendarOnEdit === false) {
+        if (grid && column.openCalendarOnEdit !== true) {
           startCalendarEdit(grid, { model, prop }, () => target.dispatchEvent(ev));
         } else {
           target.dispatchEvent(ev);

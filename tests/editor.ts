@@ -13,11 +13,12 @@ grid.columns = [
     size: 260,
     columnType: 'date',
     ...(params.has('calendar')
-      ? {}
+      ? { openCalendarOnEdit: true }
+      : params.has('default') ? {}
       : {
           openCalendarOnEdit: false,
           selectOnFocus: true,
-          inputMask: params.has('noMask') ? undefined : 'YYYY-MM-DD',
+          inputMask: params.has('noMask') ? false : 'YYYY-MM-DD',
         }),
     ...(params.has('bounded') ? {
       min: '2026-11-01',
@@ -32,6 +33,13 @@ grid.columns = [
       format: (date: Date) => `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`,
     } } : {}),
     ...(params.has('mask') ? { inputMask: 'YYYY-MM-DD' } : {}),
+    ...(params.has('monthFirst') ? { inputMask: 'MM/DD/YYYY', dateAdapter: {
+      parse: (text: string, create: (y: string, m: string, d: string) => Date) => {
+        const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
+        return match ? create(match[3], match[1], match[2]) : undefined;
+      },
+      format: (date: Date) => `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`,
+    } } : {}),
     ...(params.has('asDate') ? { valueAsDate: true } : {}),
     ...(params.has('legacy') ? {
       appendTo: legacyForm,
