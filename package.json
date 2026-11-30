@@ -35,10 +35,8 @@
   "homepage": "https://github.com/revolist/revogrid-column-date#readme",
   "keywords": [
     "revo-grid",
-    "revolist",
     "datagrid",
     "revoGrid",
-    "stenciljs",
     "reactive",
     "virtualgrid",
     "virtual",
@@ -47,6 +45,7 @@
     "excel",
     "webcomponent",
     "datepicker",
+    "daterange",
     "date",
     "calendar"
   ],
@@ -54,8 +53,8 @@
   "devDependencies": {
     "@faker-js/faker": "^10.5.0",
     "@playwright/test": "1.59.1",
-    "@revolist/revogrid": "^4.10.8",
-    "@revolist/ui": "^4.0.31",
+    "@revolist/revogrid": "^4.32.1",
+    "@revolist/ui": "^4.4.1",
     "@types/lodash": "^4.14.149",
     "happy-dom": "^21.0.4",
     "lodash": "4.18.1",
