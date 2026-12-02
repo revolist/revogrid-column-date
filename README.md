@@ -1,8 +1,9 @@
 # `revogrid-column-date`
+
 Custom column type for [RevoGrid](https://github.com/revolist/revogrid) with the shared [Revo UI](https://rv-grid.com/) calendar.
 
-
 ## Installation
+
 `npm i @revolist/revogrid-column-date`
 
 ## How to use
@@ -11,19 +12,19 @@ Custom column type for [RevoGrid](https://github.com/revolist/revogrid) with the
 - Specify table data;
 - Per column specify column type;
 - Register your column type;
-```js
 
+```js
 // do import
-import Plugin from "@revolist/revogrid-column-date";
+import Plugin from '@revolist/revogrid-column-date';
 
 const columns = [{ prop: 'name', columnType: 'date' }];
 const rows = [{ name: '2020-08-24' }, { name: '2022-08-24' }];
 
 // register column type
-const columnTypes = { 'date': new Plugin() };
+const columnTypes = { date: new Plugin() };
 
 // apply data to grid per your framework approach
-<revo-grid source={rows} columns={columns} columnTypes={columnTypes}/>
+<revo-grid source={rows} columns={columns} columnTypes={columnTypes} />;
 ```
 
 ## Keyboard-first date entry
@@ -31,12 +32,14 @@ const columnTypes = { 'date': new Plugin() };
 Dates are editable from the keyboard with an ISO date mask by default:
 
 ```ts
-const columns = [{
-  prop: 'date',
-  columnType: 'date',
-  selectOnFocus: true,
-  inputMask: 'YYYY-MM-DD', // Set false to disable, or use MM/DD/YYYY or DD/MM/YYYY.
-}];
+const columns = [
+  {
+    prop: 'date',
+    columnType: 'date',
+    selectOnFocus: true,
+    inputMask: 'YYYY-MM-DD', // Set false to disable, or use MM/DD/YYYY or DD/MM/YYYY.
+  },
+];
 ```
 
 Typing or pasting `20261111` inserts `2026-11-11`. Enter saves and moves down;

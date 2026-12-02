@@ -1,24 +1,24 @@
-import { faker } from '@faker-js/faker'
+import { faker } from '@faker-js/faker';
 
 export type Person = {
-  avatar: string
-  firstName: string
-  lastName: string
-  age: number
-  visits: number
-  progress: number
-  birthday: string
-  status: 'relationship' | 'complicated' | 'single'
-  subRows?: Person[]
-}
+  avatar: string;
+  firstName: string;
+  lastName: string;
+  age: number;
+  visits: number;
+  progress: number;
+  birthday: string;
+  status: 'relationship' | 'complicated' | 'single';
+  subRows?: Person[];
+};
 
 const range = (len: number) => {
-  const arr: number[] = []
+  const arr: number[] = [];
   for (let i = 0; i < len; i++) {
-    arr.push(i)
+    arr.push(i);
   }
-  return arr
-}
+  return arr;
+};
 
 const newPerson = (): Person => {
   return {
@@ -34,19 +34,19 @@ const newPerson = (): Person => {
       'complicated',
       'single',
     ])[0]!,
-  }
-}
+  };
+};
 
 export function makeData(...lens: number[]) {
   const makeDataLevel = (depth = 0): Person[] => {
-    const len = lens[depth]!
+    const len = lens[depth]!;
     return range(len).map((): Person => {
       return {
         ...newPerson(),
         subRows: lens[depth + 1] ? makeDataLevel(depth + 1) : undefined,
-      }
-    })
-  }
+      };
+    });
+  };
 
-  return makeDataLevel()
+  return makeDataLevel();
 }

@@ -5,10 +5,7 @@
     "allowUnreachableCode": false,
     "declaration": true,
     "experimentalDecorators": true,
-    "lib": [
-      "dom",
-      "es2017"
-    ],
+    "lib": ["dom", "es2017"],
     "moduleResolution": "bundler",
     "module": "esnext",
     "target": "es2017",
@@ -22,13 +19,6 @@
     "sourceMap": true,
     "skipLibCheck": true
   },
-  "include": [
-    "lib",
-    "types/tsx.d.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "lib/**/*.test.ts"
-  ]
+  "include": ["lib", "types/tsx.d.ts"],
+  "exclude": ["node_modules", "lib/**/*.test.ts"]
 }
-

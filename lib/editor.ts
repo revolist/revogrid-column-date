@@ -1,10 +1,29 @@
 import './style.css';
 import { parseIsoDate as parseUtcDate } from '@revolist/ui/dates';
-import { formatMaskedDraft, handleMaskedBeforeInput, handleMaskedPaste, handleMaskedHistory, normalizeMaskedInput, parseMaskedDraft } from '@revolist/ui/masked-input';
-import type { EditCell, EditorBase, HyperFunc, VNode } from '@revolist/revogrid';
+import {
+  formatMaskedDraft,
+  handleMaskedBeforeInput,
+  handleMaskedPaste,
+  handleMaskedHistory,
+  normalizeMaskedInput,
+  parseMaskedDraft,
+} from '@revolist/ui/masked-input';
+import type {
+  EditCell,
+  EditorBase,
+  HyperFunc,
+  VNode,
+} from '@revolist/revogrid';
 import { calendarIcon, mountCalendar, unmountCalendar } from './calendar';
 import { takeCalendarRequest } from './calendar-request';
-import { createDate, isDate, isoAdapter, isoDate, parseIsoDate, utcDate } from './keyboard-input';
+import {
+  createDate,
+  isDate,
+  isoAdapter,
+  isoDate,
+  parseIsoDate,
+  utcDate,
+} from './keyboard-input';
 import type { DateConfig } from './type';
 
 export class ColumnEditor implements EditorBase {
@@ -36,11 +55,17 @@ export class ColumnEditor implements EditorBase {
 
   private get inputMask() {
     const { inputMask, dateAdapter } = this.data.column;
-    return inputMask === undefined ? (dateAdapter ? false : 'YYYY-MM-DD') : inputMask;
+    return inputMask === undefined
+      ? dateAdapter
+        ? false
+        : 'YYYY-MM-DD'
+      : inputMask;
   }
 
   private get maskOptions() {
-    return this.inputMask ? { mask: this.inputMask.replace(/[YMD]/g, '0') } : undefined;
+    return this.inputMask
+      ? { mask: this.inputMask.replace(/[YMD]/g, '0') }
+      : undefined;
   }
 
   private maskedDate(date: Date) {
@@ -56,7 +81,7 @@ export class ColumnEditor implements EditorBase {
     const input = this.input;
     if (!input || !this.inputMask) return;
     const separator = this.inputMask === 'YYYY-MM-DD' ? '-' : '/';
-    const bounds = this.inputMask.split(separator).map(part => part.length);
+    const bounds = this.inputMask.split(separator).map((part) => part.length);
     let start = 0;
     for (const length of bounds) {
       const end = start + length;
@@ -70,14 +95,20 @@ export class ColumnEditor implements EditorBase {
 
   private onBeforeInput = (event: InputEvent) => {
     const options = this.maskOptions;
-    if (this.keyboardFirst && this.input && options && handleMaskedBeforeInput(this.input, event, options)) {
+    if (
+      this.keyboardFirst &&
+      this.input &&
+      options &&
+      handleMaskedBeforeInput(this.input, event, options)
+    ) {
       this.input.removeAttribute('aria-invalid');
     }
   };
 
   private onPaste = (event: ClipboardEvent) => {
     const options = this.maskOptions;
-    if (this.keyboardFirst && this.input && options) handleMaskedPaste(this.input, event, options);
+    if (this.keyboardFirst && this.input && options)
+      handleMaskedPaste(this.input, event, options);
   };
 
   private get originalValue() {
@@ -92,18 +123,31 @@ export class ColumnEditor implements EditorBase {
   componentDidRender() {
     if (!this.element || !this.revoFloat || !this.input) return;
     const { appendTo } = this.data.column;
-    const parent = !appendTo || appendTo === 'body' ? this.element.ownerDocument.body : appendTo;
+    const parent =
+      !appendTo || appendTo === 'body'
+        ? this.element.ownerDocument.body
+        : appendTo;
     if (this.dialog && this.dialog.parentElement !== parent) {
-      const style = this.element.ownerDocument.defaultView?.getComputedStyle(this.element);
+      const style = this.element.ownerDocument.defaultView?.getComputedStyle(
+        this.element,
+      );
       if (style) {
         this.dialog.style.fontFamily = style.fontFamily;
         this.dialog.style.fontSize = style.fontSize;
         this.dialog.style.lineHeight = style.lineHeight;
-        this.dialog.classList.toggle('revo-date-editor-dark', style.colorScheme === 'dark');
+        this.dialog.classList.toggle(
+          'revo-date-editor-dark',
+          style.colorScheme === 'dark',
+        );
       }
       parent.append(this.dialog);
     }
-    if (appendTo instanceof HTMLFormElement && !appendTo.id && this.formInput && this.formInput.parentElement !== appendTo) {
+    if (
+      appendTo instanceof HTMLFormElement &&
+      !appendTo.id &&
+      this.formInput &&
+      this.formInput.parentElement !== appendTo
+    ) {
       appendTo.append(this.formInput);
     }
     if (this.initialized) return;
@@ -117,8 +161,11 @@ export class ColumnEditor implements EditorBase {
     this.input.focus({ preventScroll: true });
     const entered = this.editCell?.val;
     if (typeof entered === 'string' && entered && entered !== this.data.value) {
-      this.input.value = this.maskOptions ? formatMaskedDraft(entered, this.maskOptions) : entered;
-      if (this.maskOptions) this.input.setSelectionRange(entered.length, entered.length);
+      this.input.value = this.maskOptions
+        ? formatMaskedDraft(entered, this.maskOptions)
+        : entered;
+      if (this.maskOptions)
+        this.input.setSelectionRange(entered.length, entered.length);
     } else if (this.data.column.selectOnFocus !== false) {
       if (this.inputMask) this.selectPart(0);
       else this.input.select();
@@ -128,7 +175,15 @@ export class ColumnEditor implements EditorBase {
   private openCalendar = () => {
     const { dialog, picker, input, revoFloat } = this;
     const column = this.data.column;
-    if (!dialog || !picker || !input || !revoFloat || dialog.open || column.disabled) return;
+    if (
+      !dialog ||
+      !picker ||
+      !input ||
+      !revoFloat ||
+      dialog.open ||
+      column.disabled
+    )
+      return;
     const draft = this.getDate(input.value);
     const date = draft ? isoDate(draft) : this.originalIsoValue;
     mountCalendar(picker, column, date, (value) => {
@@ -139,27 +194,42 @@ export class ColumnEditor implements EditorBase {
     });
 
     dialog.show();
-    dialog.ownerDocument.addEventListener('pointerdown', this.onOutsidePointerDown, true);
+    dialog.ownerDocument.addEventListener(
+      'pointerdown',
+      this.onOutsidePointerDown,
+      true,
+    );
     this.toggle?.setAttribute('aria-expanded', 'true');
     const anchor = revoFloat.getBoundingClientRect();
     const { width, height } = dialog.getBoundingClientRect();
     const viewport = dialog.ownerDocument.documentElement;
-    const top = anchor.bottom + height <= viewport.clientHeight
-      ? anchor.bottom
-      : Math.max(0, anchor.top - height);
-    const left = column.direction === 'left' ? anchor.right - width : anchor.left;
+    const top =
+      anchor.bottom + height <= viewport.clientHeight
+        ? anchor.bottom
+        : Math.max(0, anchor.top - height);
+    const left =
+      column.direction === 'left' ? anchor.right - width : anchor.left;
     dialog.style.top = `${top}px`;
     dialog.style.left = `${Math.max(0, Math.min(left, viewport.clientWidth - width))}px`;
   };
 
   private onOutsidePointerDown = (event: PointerEvent) => {
-    if (!this.dialog?.open || this.dialog.contains(event.target as Node) || this.toggle?.contains(event.target as Node)) return;
+    if (
+      !this.dialog?.open ||
+      this.dialog.contains(event.target as Node) ||
+      this.toggle?.contains(event.target as Node)
+    )
+      return;
     this.dialog.close();
   };
 
   private onCalendarClose = () => {
     if (this.dialog?.open) return;
-    this.dialog?.ownerDocument.removeEventListener('pointerdown', this.onOutsidePointerDown, true);
+    this.dialog?.ownerDocument.removeEventListener(
+      'pointerdown',
+      this.onOutsidePointerDown,
+      true,
+    );
     if (this.picker) unmountCalendar(this.picker);
     this.toggle?.setAttribute('aria-expanded', 'false');
     if (this.restoreInputFocus) this.input?.focus({ preventScroll: true });
@@ -189,13 +259,27 @@ export class ColumnEditor implements EditorBase {
       event.preventDefault();
       event.stopPropagation();
       this.openCalendar();
-    } else if (this.keyboardFirst && this.maskOptions && this.input && handleMaskedHistory(this.input, event)) {
+    } else if (
+      this.keyboardFirst &&
+      this.maskOptions &&
+      this.input &&
+      handleMaskedHistory(this.input, event)
+    ) {
       return;
-    } else if (this.keyboardFirst && this.inputMask && this.input && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    } else if (
+      this.keyboardFirst &&
+      this.inputMask &&
+      this.input &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    ) {
       const start = this.input.selectionStart ?? 0;
       const end = this.input.selectionEnd ?? start;
       event.preventDefault();
-      this.selectPart(event.key === 'ArrowLeft' ? Math.max(0, start - 2) : Math.min(this.input.value.length, end + 1));
+      this.selectPart(
+        event.key === 'ArrowLeft'
+          ? Math.max(0, start - 2)
+          : Math.min(this.input.value.length, end + 1),
+      );
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -213,17 +297,30 @@ export class ColumnEditor implements EditorBase {
   };
 
   private getDate(text: string) {
-    const mask = this.keyboardFirst && !this.data.column.dateAdapter ? this.inputMask : false;
-    const parts = mask && mask !== 'YYYY-MM-DD' ? /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text) : null;
+    const mask =
+      this.keyboardFirst && !this.data.column.dateAdapter
+        ? this.inputMask
+        : false;
+    const parts =
+      mask && mask !== 'YYYY-MM-DD'
+        ? /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text)
+        : null;
     const date = parts
-      ? isoAdapter.parse(`${parts[3]}-${mask === 'MM/DD/YYYY' ? parts[1] : parts[2]}-${mask === 'MM/DD/YYYY' ? parts[2] : parts[1]}`, createDate)
+      ? isoAdapter.parse(
+          `${parts[3]}-${mask === 'MM/DD/YYYY' ? parts[1] : parts[2]}-${mask === 'MM/DD/YYYY' ? parts[2] : parts[1]}`,
+          createDate,
+        )
       : this.adapter.parse(text, createDate);
-    if (!isDate(date) || date.getFullYear() < 100 || date.getFullYear() > 9999) return undefined;
+    if (!isDate(date) || date.getFullYear() < 100 || date.getFullYear() > 9999)
+      return undefined;
     const value = isoDate(date);
     const column = this.data.column;
-    if ((column.min && value < column.min) ||
-        (column.max && value > column.max) ||
-        column.isDateDisabled?.(date)) return undefined;
+    if (
+      (column.min && value < column.min) ||
+      (column.max && value > column.max) ||
+      column.isDateDisabled?.(date)
+    )
+      return undefined;
     return date;
   }
 
@@ -245,7 +342,12 @@ export class ColumnEditor implements EditorBase {
     const column = this.data.column;
     if (!this.input || column.disabled) return undefined;
     if (!this.input.value) return column.required ? undefined : '';
-    if (this.maskOptions && parseMaskedDraft(this.input.value, this.maskOptions).value === null && !/\d/.test(this.input.value)) return column.required ? undefined : '';
+    if (
+      this.maskOptions &&
+      parseMaskedDraft(this.input.value, this.maskOptions).value === null &&
+      !/\d/.test(this.input.value)
+    )
+      return column.required ? undefined : '';
     return this.getDate(this.input.value);
   }
 
@@ -264,7 +366,11 @@ export class ColumnEditor implements EditorBase {
   }
 
   disconnectedCallback() {
-    this.dialog?.ownerDocument.removeEventListener('pointerdown', this.onOutsidePointerDown, true);
+    this.dialog?.ownerDocument.removeEventListener(
+      'pointerdown',
+      this.onOutsidePointerDown,
+      true,
+    );
     this.input = undefined;
     this.formInput?.remove();
     this.formInput = undefined;
@@ -276,96 +382,132 @@ export class ColumnEditor implements EditorBase {
 
   render(h: HyperFunc<VNode>) {
     const { column } = this.data;
-    const form = column.appendTo instanceof HTMLFormElement ? column.appendTo.id || undefined : undefined;
+    const form =
+      column.appendTo instanceof HTMLFormElement
+        ? column.appendTo.id || undefined
+        : undefined;
     const date = parseIsoDate(this.originalIsoValue);
     const text = column.localization ?? {};
     const label = text.buttonLabel ?? 'Choose date';
-    const selectedDate = date && new Intl.DateTimeFormat(text.locale, {
-      day: 'numeric', month: 'long', year: 'numeric',
-    }).format(date);
+    const selectedDate =
+      date &&
+      new Intl.DateTimeFormat(text.locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(date);
     const buttonLabel = selectedDate
       ? `${label}, ${text.selectedDateMessage ?? 'Selected date is'} ${selectedDate}`
       : label;
     return h('div', { class: 'revo-holder' }, [
-      h('div', {
-        class: 'revo-float revo-date-editor',
-        onMouseUp: (event: MouseEvent) => event.stopPropagation(),
-        ref: (el: HTMLElement) => { this.revoFloat = el; },
-      }, [
-        h('input', {
-          class: 'revo-date-input',
-          type: 'text',
-          id: column.identifier,
-          form,
-          role: column.role,
-          placeholder: text.placeholder ?? 'YYYY-MM-DD',
-          'aria-label': text.placeholder ?? 'YYYY-MM-DD',
-          disabled: column.disabled,
-          required: column.required,
-          autocomplete: 'off',
-          'aria-autocomplete': 'none',
-          value: this.keyboardFirst && this.maskOptions
-            ? date ? this.maskedDate(date) : formatMaskedDraft(this.originalIsoValue, this.maskOptions)
-            : date ? this.adapter.format(date) : this.originalIsoValue,
-          ref: (el: HTMLInputElement) => {
-            if (el && this.input !== el) {
-              el.addEventListener('beforeinput', this.onBeforeInput);
-              el.addEventListener('paste', this.onPaste);
-            }
-            this.input = el;
-            if (el && form) el.setAttribute('form', form);
-          },
-          onInput: this.onInput,
-          onClick: () => {
-            if (this.keyboardFirst && this.inputMask && this.input && this.input.selectionStart === this.input.selectionEnd) this.selectPart(this.input.selectionStart ?? 0);
-          },
-          onKeyDown: this.onKeyDown,
-        }),
-        h('input', {
-          type: 'hidden',
-          form,
-          ref: (el: HTMLInputElement) => {
-            this.formInput = el;
-            if (el && form) el.setAttribute('form', form);
-          },
-          name: column.name ?? 'date',
-          value: this.originalIsoValue,
-        }),
-        h('button', {
-          type: 'button',
-          class: 'revo-date-toggle',
-          'aria-label': buttonLabel,
-          'aria-haspopup': 'dialog',
-          'aria-expanded': 'false',
-          disabled: column.disabled,
-          innerHTML: calendarIcon,
-          ref: (el: HTMLButtonElement) => { this.toggle = el; },
-          onClick: () => {
-            if (this.dialog?.open) {
-              this.restoreInputFocus = true;
-              this.dialog.close();
-            } else this.openCalendar();
-          },
-        }),
-        h('dialog', {
-          class: 'revo-date-dialog',
-          'aria-label': text.calendarHeading ?? label,
-          ref: (el: HTMLDialogElement) => { this.dialog = el; },
-          onKeyDown: (event: KeyboardEvent) => {
-            event.stopPropagation();
-            if (event.key === 'Escape') {
-              event.preventDefault();
-              this.restoreInputFocus = true;
-              this.dialog?.close();
-            }
-          },
+      h(
+        'div',
+        {
+          class: 'revo-float revo-date-editor',
           onMouseUp: (event: MouseEvent) => event.stopPropagation(),
-          onTouchEnd: (event: TouchEvent) => event.stopPropagation(),
-          onClose: this.onCalendarClose,
-        }, [
-          h('div', { ref: (el: HTMLElement) => { this.picker = el; } }),
-        ]),
-      ]),
+          ref: (el: HTMLElement) => {
+            this.revoFloat = el;
+          },
+        },
+        [
+          h('input', {
+            class: 'revo-date-input',
+            type: 'text',
+            id: column.identifier,
+            form,
+            role: column.role,
+            placeholder: text.placeholder ?? 'YYYY-MM-DD',
+            'aria-label': text.placeholder ?? 'YYYY-MM-DD',
+            disabled: column.disabled,
+            required: column.required,
+            autocomplete: 'off',
+            'aria-autocomplete': 'none',
+            value:
+              this.keyboardFirst && this.maskOptions
+                ? date
+                  ? this.maskedDate(date)
+                  : formatMaskedDraft(this.originalIsoValue, this.maskOptions)
+                : date
+                  ? this.adapter.format(date)
+                  : this.originalIsoValue,
+            ref: (el: HTMLInputElement) => {
+              if (el && this.input !== el) {
+                el.addEventListener('beforeinput', this.onBeforeInput);
+                el.addEventListener('paste', this.onPaste);
+              }
+              this.input = el;
+              if (el && form) el.setAttribute('form', form);
+            },
+            onInput: this.onInput,
+            onClick: () => {
+              if (
+                this.keyboardFirst &&
+                this.inputMask &&
+                this.input &&
+                this.input.selectionStart === this.input.selectionEnd
+              )
+                this.selectPart(this.input.selectionStart ?? 0);
+            },
+            onKeyDown: this.onKeyDown,
+          }),
+          h('input', {
+            type: 'hidden',
+            form,
+            ref: (el: HTMLInputElement) => {
+              this.formInput = el;
+              if (el && form) el.setAttribute('form', form);
+            },
+            name: column.name ?? 'date',
+            value: this.originalIsoValue,
+          }),
+          h('button', {
+            type: 'button',
+            class: 'revo-date-toggle',
+            'aria-label': buttonLabel,
+            'aria-haspopup': 'dialog',
+            'aria-expanded': 'false',
+            disabled: column.disabled,
+            innerHTML: calendarIcon,
+            ref: (el: HTMLButtonElement) => {
+              this.toggle = el;
+            },
+            onClick: () => {
+              if (this.dialog?.open) {
+                this.restoreInputFocus = true;
+                this.dialog.close();
+              } else this.openCalendar();
+            },
+          }),
+          h(
+            'dialog',
+            {
+              class: 'revo-date-dialog',
+              'aria-label': text.calendarHeading ?? label,
+              ref: (el: HTMLDialogElement) => {
+                this.dialog = el;
+              },
+              onKeyDown: (event: KeyboardEvent) => {
+                event.stopPropagation();
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  this.restoreInputFocus = true;
+                  this.dialog?.close();
+                }
+              },
+              onMouseUp: (event: MouseEvent) => event.stopPropagation(),
+              onTouchEnd: (event: TouchEvent) => event.stopPropagation(),
+              onClose: this.onCalendarClose,
+            },
+            [
+              h('div', {
+                ref: (el: HTMLElement) => {
+                  this.picker = el;
+                },
+              }),
+            ],
+          ),
+        ],
+      ),
     ]);
   }
 }
