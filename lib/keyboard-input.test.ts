@@ -1,9 +1,5 @@
 import { expect, it } from 'vitest';
-import {
-  createDate,
-  isoAdapter,
-  isoDate,
-} from './keyboard-input';
+import { createDate, isoAdapter, isoDate } from './keyboard-input';
 it('rejects impossible and incomplete civil dates including leap years', () => {
   for (const text of [
     '2026-02-29',

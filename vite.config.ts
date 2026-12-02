@@ -6,7 +6,8 @@ import libCss from 'vite-plugin-libcss';
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    dts({ rollupTypes: true, include: ['lib'], exclude: ['lib/**/*.test.ts'] }), libCss(),
+    dts({ rollupTypes: true, include: ['lib'], exclude: ['lib/**/*.test.ts'] }),
+    libCss(),
   ],
   build: {
     minify: false,
@@ -20,10 +21,7 @@ export default defineConfig({
       input: {
         main: 'lib/index.ts',
       },
-      external: [
-        /@revolist\/revogrid/,
-        '@revolist/revogrid/loader',
-      ],
+      external: [/@revolist\/revogrid/, '@revolist/revogrid/loader'],
       output: {
         exports: 'named',
       },

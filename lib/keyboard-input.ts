@@ -7,15 +7,20 @@ export function createDate(year: string, month: string, day: string): Date {
   const m = Number(month);
   const d = Number(day);
   const date = new Date(y, m - 1, d);
-  return y >= 100 && y <= 9999 &&
-    date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
+  return y >= 100 &&
+    y <= 9999 &&
+    date.getFullYear() === y &&
+    date.getMonth() === m - 1 &&
+    date.getDate() === d
     ? date
     : new Date(NaN);
 }
 
 export function isDate(value: unknown): value is Date {
-  return Object.prototype.toString.call(value) === '[object Date]' &&
-    !isNaN(Date.prototype.getTime.call(value));
+  return (
+    Object.prototype.toString.call(value) === '[object Date]' &&
+    !isNaN(Date.prototype.getTime.call(value))
+  );
 }
 
 export { formatIsoDate as utcDate } from '@revolist/ui/dates';

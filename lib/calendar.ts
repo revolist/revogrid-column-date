@@ -22,10 +22,12 @@ export const calendarIcon = `<svg aria-hidden="true" viewBox="0 0 21 21" xmlns="
 </svg>
 `;
 
-type PickerDate = NonNullable<Parameters<typeof CalendarPicker>[0]['defaultMonth']>;
+type PickerDate = NonNullable<
+  Parameters<typeof CalendarPicker>[0]['defaultMonth']
+>;
 
 function pickerDate(value?: string): PickerDate | undefined {
-  return parseIsoDate(value) ? value as PickerDate : undefined;
+  return parseIsoDate(value) ? (value as PickerDate) : undefined;
 }
 
 export function mountCalendar(
@@ -39,7 +41,8 @@ export function mountCalendar(
   const max = pickerDate(column.max);
   const selected = pickerDate(date);
   const initial = selected ?? pickerDate(isoDate(new Date()));
-  const defaultMonth = min && initial < min ? min : max && initial > max ? max : initial;
+  const defaultMonth =
+    min && initial < min ? min : max && initial > max ? max : initial;
   const months = text.monthNames ?? text.monthNamesShort;
   const translations = {
     ...(text.calendarHeading && { calendar: text.calendarHeading }),
@@ -49,34 +52,39 @@ export function mountCalendar(
     ...(text.yearSelectLabel && { chooseYear: text.yearSelectLabel }),
   };
 
-  renderPreactInto(host, h(CalendarPicker, {
-    mode: 'single',
-    required: true,
-    selected,
-    defaultMonth,
-    minDate: min,
-    maxDate: max,
-    weekStartsOn: column.firstDayOfWeek,
-    locale: text.locale ?? 'en-GB',
-    translations,
-    captionLayout: 'dropdown',
-    formatMonth: months
-      ? (value) => {
-          const month = parseIsoDate(value);
-          return month ? months[month.getMonth()] + ' ' + month.getFullYear() : value;
-        }
-      : undefined,
-    formatWeekday: text.dayNames
-      ? (value) => text.dayNames[parseIsoDate(value).getDay()]
-      : undefined,
-    isDateDisabled: (value) => {
-      const candidate = parseIsoDate(value);
-      return !candidate || column.isDateDisabled?.(candidate) === true;
-    },
-    onSelectionChange: (value: string | undefined) => {
-      if (value) onSelect(value);
-    },
-  }));
+  renderPreactInto(
+    host,
+    h(CalendarPicker, {
+      mode: 'single',
+      required: true,
+      selected,
+      defaultMonth,
+      minDate: min,
+      maxDate: max,
+      weekStartsOn: column.firstDayOfWeek,
+      locale: text.locale ?? 'en-GB',
+      translations,
+      captionLayout: 'dropdown',
+      formatMonth: months
+        ? (value) => {
+            const month = parseIsoDate(value);
+            return month
+              ? months[month.getMonth()] + ' ' + month.getFullYear()
+              : value;
+          }
+        : undefined,
+      formatWeekday: text.dayNames
+        ? (value) => text.dayNames[parseIsoDate(value).getDay()]
+        : undefined,
+      isDateDisabled: (value) => {
+        const candidate = parseIsoDate(value);
+        return !candidate || column.isDateDisabled?.(candidate) === true;
+      },
+      onSelectionChange: (value: string | undefined) => {
+        if (value) onSelect(value);
+      },
+    }),
+  );
 }
 
 export function unmountCalendar(host: HTMLElement) {
