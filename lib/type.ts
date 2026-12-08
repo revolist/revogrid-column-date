@@ -6,7 +6,10 @@ import type { ColumnRegular, ColumnDataSchemaModel } from '@revolist/revogrid';
  * differently for users.
  */
 export interface DateAdapter {
-  parse(value: string, createDate: (year: string, month: string, day: string) => Date): Date | undefined;
+  parse(
+    value: string,
+    createDate: (year: string, month: string, day: string) => Date,
+  ): Date | undefined;
   format(date: Date): string;
 }
 

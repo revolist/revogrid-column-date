@@ -34,9 +34,7 @@ test('keyboard-first mode focuses/selects and stages masked typing until Tab, th
       .evaluate(async (el: any) => (await el.getFocused()).column.prop),
   ).toBe('next');
 });
-test('invalid dates stay editable and Escape cancels', async ({
-  page,
-}) => {
+test('invalid dates stay editable and Escape cancels', async ({ page }) => {
   const input = await open(page, '?bounded');
   for (const text of ['2026-02-30', '2026-11-13', '2026-11-', '2026-12-01']) {
     await input.fill(text);
@@ -60,7 +58,9 @@ test('calendar remains available and default calendar-first behavior remains unc
   const year = picker.getByRole('combobox', { name: 'Choose year' });
   await year.click();
   await picker.getByRole('option', { name: '2027', exact: true }).click();
-  await expect(picker.getByRole('grid', { name: /November 2027/ })).toBeVisible();
+  await expect(
+    picker.getByRole('grid', { name: /November 2027/ }),
+  ).toBeVisible();
   await year.click();
   await picker.getByRole('option', { name: '2026', exact: true }).click();
   await picker.getByRole('gridcell', { name: /20 November 2026/ }).click();
@@ -72,17 +72,26 @@ test('calendar remains available and default calendar-first behavior remains unc
   await page.locator('[data-rgrow="0"][data-rgcol="0"]').first().dblclick();
   const defaultPicker = page.getByRole('dialog');
   await expect(defaultPicker.getByRole('grid')).toBeVisible();
-  expect(await defaultPicker.evaluate(dialog => dialog.contains(document.activeElement))).toBe(true);
+  expect(
+    await defaultPicker.evaluate((dialog) =>
+      dialog.contains(document.activeElement),
+    ),
+  ).toBe(true);
   const month = defaultPicker.getByRole('combobox', { name: 'Choose month' });
   await month.click();
   await defaultPicker.getByRole('option', { name: 'Dec', exact: true }).click();
-  await expect(defaultPicker.getByRole('grid', { name: /December 2026/ })).toBeVisible();
+  await expect(
+    defaultPicker.getByRole('grid', { name: /December 2026/ }),
+  ).toBeVisible();
   await month.click();
   await defaultPicker.getByRole('option', { name: 'Nov', exact: true }).click();
-  await defaultPicker.getByRole('gridcell', { name: /20 November 2026/ }).click();
+  await defaultPicker
+    .getByRole('gridcell', { name: /20 November 2026/ })
+    .click();
   await expect(page.locator('.revo-date-editor')).toHaveCount(0);
-  expect(await page.locator('revo-grid').evaluate(grid => grid.source[0].date))
-    .toBe('2026-11-20');
+  expect(
+    await page.locator('revo-grid').evaluate((grid) => grid.source[0].date),
+  ).toBe('2026-11-20');
 });
 test.describe('Date storage east of UTC', () => {
   test.use({ timezoneId: 'Europe/Helsinki' });
@@ -95,8 +104,9 @@ test.describe('Date storage east of UTC', () => {
     await input.fill('2026-11-20');
     await page.keyboard.press('Enter');
     await expect(input).toHaveCount(0);
-    expect(await grid.evaluate((el: any) => el.source[0].date.toISOString()))
-      .toBe('2026-11-20T00:00:00.000Z');
+    expect(
+      await grid.evaluate((el: any) => el.source[0].date.toISOString()),
+    ).toBe('2026-11-20T00:00:00.000Z');
 
     await cell.dblclick();
     await expect(input).toHaveValue('2026-11-20');
@@ -108,17 +118,22 @@ test.describe('Date storage east of UTC', () => {
   });
 });
 
-test('rejects impossible dates in keyboard-first mode without a mask', async ({ page }) => {
+test('rejects impossible dates in keyboard-first mode without a mask', async ({
+  page,
+}) => {
   const input = await open(page, '?noMask');
   await input.fill('2026-02-30');
   await page.keyboard.press('Enter');
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('2026-02-30');
-  expect(await page.locator('revo-grid').evaluate((el: any) => el.source[0].date))
-    .toBe('2026-11-11');
+  expect(
+    await page.locator('revo-grid').evaluate((el: any) => el.source[0].date),
+  ).toBe('2026-11-11');
 });
 
-test('calendar-first keeps its custom adapter even with the mask option', async ({ page }) => {
+test('calendar-first keeps its custom adapter even with the mask option', async ({
+  page,
+}) => {
   const input = await open(page, '?calendar&custom&mask');
   await expect(page.locator('.revo-date-dialog')).toBeVisible();
   await expect(input).toHaveValue('11.11.2026');
@@ -169,21 +184,27 @@ test('Shift+Tab moves left, clearing is staged, and removed grids release floati
   await expect(page.locator('.revo-float')).toHaveCount(0);
 });
 
-
 test('retains custom date adapters without a mask', async ({ page }) => {
   const input = await open(page, '?custom');
   await expect(input).toHaveValue('11.11.2026');
-  await input.fill('20.11.2026'); await page.keyboard.press('Enter');
-  await expect.poll(() => page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-11-20');
+  await input.fill('20.11.2026');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(() =>
+      page.locator('revo-grid').evaluate((el: any) => el.source[0].date),
+    )
+    .toBe('2026-11-20');
 });
 
 test.describe('Date display west of UTC', () => {
   test.use({ timezoneId: 'America/Los_Angeles' });
 
-  test('tabbing out of an untouched date preserves its timestamp', async ({ page }) => {
+  test('tabbing out of an untouched date preserves its timestamp', async ({
+    page,
+  }) => {
     await page.goto('/tests/editor.html?asDate');
     const grid = page.locator('revo-grid');
-    await grid.evaluate(el => {
+    await grid.evaluate((el) => {
       el.source = [{ date: new Date('2026-11-11T23:15:16Z'), next: 'next' }];
     });
     const cell = page.locator('[data-rgrow="0"][data-rgcol="0"]').first();
@@ -191,8 +212,9 @@ test.describe('Date display west of UTC', () => {
     await expect(page.locator('.revo-date-input')).toHaveValue('2026-11-11');
     await page.keyboard.press('Tab');
     await expect(page.locator('.revo-date-input')).toHaveCount(0);
-    expect(await grid.evaluate(el => el.source[0].date.toISOString()))
-      .toBe('2026-11-11T23:15:16.000Z');
+    expect(await grid.evaluate((el) => el.source[0].date.toISOString())).toBe(
+      '2026-11-11T23:15:16.000Z',
+    );
   });
 
   test('displays the same day before and after reopening', async ({ page }) => {
@@ -213,20 +235,26 @@ test('rejects dates outside the supported calendar years', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(input).toHaveValue('0099-01-01');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
-  expect(await page.locator('revo-grid').evaluate(grid => grid.source[0].date))
-    .toBe('2026-11-11');
+  expect(
+    await page.locator('revo-grid').evaluate((grid) => grid.source[0].date),
+  ).toBe('2026-11-11');
 });
 
-test('rejects a custom adapter date that would roll into a different month', async ({ page }) => {
+test('rejects a custom adapter date that would roll into a different month', async ({
+  page,
+}) => {
   const input = await open(page, '?custom');
   await input.fill('00.12.2026');
   await page.keyboard.press('Enter');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
-  expect(await page.locator('revo-grid').evaluate(grid => grid.source[0].date))
-    .toBe('2026-11-11');
+  expect(
+    await page.locator('revo-grid').evaluate((grid) => grid.source[0].date),
+  ).toBe('2026-11-11');
 });
 
-test('opens the calendar directly from the grid cell calendar button', async ({ page }) => {
+test('opens the calendar directly from the grid cell calendar button', async ({
+  page,
+}) => {
   await page.goto('/tests/editor.html');
   const cell = page.locator('[data-rgrow="0"][data-rgcol="0"]').first();
   await cell.locator('button.calendar').click();
@@ -238,7 +266,9 @@ test('opens the calendar directly from the grid cell calendar button', async ({ 
   await expect(page.locator('.revo-date-dialog')).toBeHidden();
 });
 
-test('preserves the first digit when typing starts the edit', async ({ page }) => {
+test('preserves the first digit when typing starts the edit', async ({
+  page,
+}) => {
   await page.goto('/tests/editor.html');
   await page.locator('[data-rgrow="0"][data-rgcol="0"]').first().click();
   await page.keyboard.press('2');
@@ -257,7 +287,9 @@ test('forward Delete crosses the mask separator', async ({ page }) => {
   await expect(input).toHaveValue('2026-_1-20');
 });
 
-test('composition keys do not trigger grid navigation or cancellation', async ({ page }) => {
+test('composition keys do not trigger grid navigation or cancellation', async ({
+  page,
+}) => {
   const input = await open(page);
   for (const key of ['Escape', 'Tab']) {
     await input.dispatchEvent('keydown', { key, code: key, isComposing: true });
@@ -267,12 +299,16 @@ test('composition keys do not trigger grid navigation or cancellation', async ({
   await expect(input).toHaveCount(0);
 });
 
-test('a canceled cell calendar request leaves the next edit keyboard-first', async ({ page }) => {
+test('a canceled cell calendar request leaves the next edit keyboard-first', async ({
+  page,
+}) => {
   await page.goto('/tests/editor.html');
   const grid = page.locator('revo-grid');
   const cell = page.locator('[data-rgrow="0"][data-rgcol="0"]').first();
-  await grid.evaluate(el => {
-    el.addEventListener('beforeeditstart', event => event.preventDefault(), { once: true });
+  await grid.evaluate((el) => {
+    el.addEventListener('beforeeditstart', (event) => event.preventDefault(), {
+      once: true,
+    });
   });
   await cell.locator('button.calendar').click();
   const input = page.locator('.revo-date-input');
@@ -284,10 +320,12 @@ test('a canceled cell calendar request leaves the next edit keyboard-first', asy
   await expect(page.locator('.revo-date-dialog')).toBeHidden();
 });
 
-test('shows a stored early year without silently changing its century', async ({ page }) => {
+test('shows a stored early year without silently changing its century', async ({
+  page,
+}) => {
   await page.goto('/tests/editor.html');
   const grid = page.locator('revo-grid');
-  await grid.evaluate(el => {
+  await grid.evaluate((el) => {
     el.source = [{ date: '0099-01-01', next: 'next' }];
   });
   await page.locator('[data-rgrow="0"][data-rgcol="0"]').first().dblclick();
@@ -295,10 +333,12 @@ test('shows a stored early year without silently changing its century', async ({
   await expect(input).toHaveValue('0099-01-01');
   await page.keyboard.press('Escape');
   await expect(input).toHaveCount(0);
-  expect(await grid.evaluate(el => el.source[0].date)).toBe('0099-01-01');
+  expect(await grid.evaluate((el) => el.source[0].date)).toBe('0099-01-01');
 });
 
-test('returning to the input or pressing Escape dismisses the calendar and preserves the draft', async ({ page }) => {
+test('returning to the input or pressing Escape dismisses the calendar and preserves the draft', async ({
+  page,
+}) => {
   const input = await open(page, '?localized&bounded');
   await input.fill('2026-11');
   await page.keyboard.press('Alt+ArrowDown');
@@ -306,8 +346,12 @@ test('returning to the input or pressing Escape dismisses the calendar and prese
   const picker = page.getByRole('dialog', { name: 'Datum wählen' });
   await expect(picker).toBeVisible();
   await expect(picker.getByRole('grid')).toHaveCount(1);
-  await expect(picker.getByRole('button', { name: 'Schließen' })).toHaveCount(0);
-  await expect(picker.getByRole('gridcell', { name: /13\. November 2026/ })).toBeDisabled();
+  await expect(picker.getByRole('button', { name: 'Schließen' })).toHaveCount(
+    0,
+  );
+  await expect(
+    picker.getByRole('gridcell', { name: /13\. November 2026/ }),
+  ).toBeDisabled();
 
   await input.click();
   await expect(picker).toBeHidden();
@@ -320,19 +364,23 @@ test('returning to the input or pressing Escape dismisses the calendar and prese
   await expect(picker).toBeHidden();
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('2026-11-__');
-  expect(await page.locator('revo-grid').evaluate(grid => grid.source[0].date))
-    .toBe('2026-11-11');
+  expect(
+    await page.locator('revo-grid').evaluate((grid) => grid.source[0].date),
+  ).toBe('2026-11-11');
   await input.fill('2026-11-20');
   await page.keyboard.press('Enter');
   await expect(input).toHaveCount(0);
-  expect(await page.locator('revo-grid').evaluate(grid => grid.source[0].date))
-    .toBe('2026-11-20');
+  expect(
+    await page.locator('revo-grid').evaluate((grid) => grid.source[0].date),
+  ).toBe('2026-11-20');
 });
 
-test('the floating editor inherits grid typography and bundles dropdown styles', async ({ page }) => {
+test('the floating editor inherits grid typography and bundles dropdown styles', async ({
+  page,
+}) => {
   await page.goto('/tests/editor.html');
   const grid = page.locator('revo-grid');
-  await grid.evaluate(el => {
+  await grid.evaluate((el) => {
     el.style.fontFamily = 'monospace';
   });
   await page.locator('[data-rgrow="0"][data-rgcol="0"]').first().dblclick();
@@ -351,7 +399,9 @@ test('the floating editor inherits grid typography and bundles dropdown styles',
 test.describe('calendar-first compatibility', () => {
   test.use({ timezoneId: 'Europe/Helsinki' });
 
-  test('retains the adapter, mounting target, form value, and local Date commits', async ({ page }) => {
+  test('retains the adapter, mounting target, form value, and local Date commits', async ({
+    page,
+  }) => {
     const input = await open(page, '?calendar&custom&asDate&legacy');
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(input).toHaveAttribute('id', 'appointment');
@@ -360,52 +410,73 @@ test.describe('calendar-first compatibility', () => {
     const form = page.locator('form#date-form');
     await expect(form.locator('.revo-date-input')).toHaveCount(0);
     await expect(input).toHaveAttribute('form', 'date-form');
-    expect(await form.evaluate(el => new FormData(el as HTMLFormElement).get('start-date')))
-      .toBe('2026-11-11');
+    expect(
+      await form.evaluate((el) =>
+        new FormData(el as HTMLFormElement).get('start-date'),
+      ),
+    ).toBe('2026-11-11');
 
     await page.keyboard.press('Escape');
     await expect(input).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Pick day, Current day 11 November 2026' }))
-      .toBeVisible();
+    await expect(
+      page.getByRole('button', {
+        name: 'Pick day, Current day 11 November 2026',
+      }),
+    ).toBeVisible();
     await input.fill('20.11.2026');
     await expect(input).toHaveCount(0);
-    expect(await page.locator('revo-grid').evaluate(grid => grid.source[0].date.toISOString()))
-      .toBe('2026-11-19T22:00:00.000Z');
+    expect(
+      await page
+        .locator('revo-grid')
+        .evaluate((grid) => grid.source[0].date.toISOString()),
+    ).toBe('2026-11-19T22:00:00.000Z');
   });
 });
 
-
-test('default editing accepts a typed date and keeps the calendar available', async ({ page }) => {
+test('default editing accepts a typed date and keeps the calendar available', async ({
+  page,
+}) => {
   const input = await open(page, '?default');
   await expect(input).toBeFocused();
   await expect(page.locator('.revo-date-dialog')).toBeHidden();
   await input.fill('2026-11-20');
   await page.keyboard.press('Enter');
   await expect(page.locator('revo-grid')).toHaveJSProperty('source', [
-    { date: '2026-11-20', next: 'next' }, { date: '2026-11-12', next: 'row2' },
+    { date: '2026-11-20', next: 'next' },
+    { date: '2026-11-12', next: 'row2' },
   ]);
   await page.locator('[data-rgrow="0"][data-rgcol="0"] button').first().click();
   await expect(page.locator('.revo-date-dialog')).toBeVisible();
 });
 
-test('date input stays in the grid while its calendar opens outside it', async ({ page }) => {
+test('date input stays in the grid while its calendar opens outside it', async ({
+  page,
+}) => {
   const input = await open(page, '?default');
-  expect(await input.evaluate(el => Boolean(el.closest('revo-grid revogr-edit')))).toBe(true);
+  expect(
+    await input.evaluate((el) => Boolean(el.closest('revo-grid revogr-edit'))),
+  ).toBe(true);
   await page.locator('.revo-date-toggle').click();
   const dialog = page.locator('.revo-date-dialog');
   await expect(dialog).toBeVisible();
-  expect(await dialog.evaluate(el => Boolean(el.closest('revo-grid')))).toBe(false);
+  expect(await dialog.evaluate((el) => Boolean(el.closest('revo-grid')))).toBe(
+    false,
+  );
   await page.keyboard.press('Escape');
   await expect(input).toBeFocused();
 });
 
-test('default date mask inserts separators as digits are typed', async ({ page }) => {
+test('default date mask inserts separators as digits are typed', async ({
+  page,
+}) => {
   const input = await open(page, '?default');
   await expect(input).toBeFocused();
   await page.keyboard.type('20261120');
   await expect(input).toHaveValue('2026-11-20');
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-rgrow="0"][data-rgcol="0"]').first()).toContainText('2026-11-20');
+  await expect(
+    page.locator('[data-rgrow="0"][data-rgcol="0"]').first(),
+  ).toContainText('2026-11-20');
 });
 
 test('date masking can be disabled explicitly', async ({ page }) => {
@@ -417,16 +488,27 @@ test('date masking can be disabled explicitly', async ({ page }) => {
   await expect(input).toHaveAttribute('aria-invalid', 'true');
 });
 
-
-test('date mask edits individual parts without shifting the other parts', async ({ page }) => {
+test('date mask edits individual parts without shifting the other parts', async ({
+  page,
+}) => {
   const input = await open(page);
   await expect(input).toHaveValue('2026-11-11');
   await page.keyboard.press('ArrowRight');
-  expect(await input.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([5, 7]);
+  expect(
+    await input.evaluate((el: HTMLInputElement) => [
+      el.selectionStart,
+      el.selectionEnd,
+    ]),
+  ).toEqual([5, 7]);
   await page.keyboard.type('12');
   await expect(input).toHaveValue('2026-12-11');
   await page.keyboard.press('ArrowRight');
-  expect(await input.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([8, 10]);
+  expect(
+    await input.evaluate((el: HTMLInputElement) => [
+      el.selectionStart,
+      el.selectionEnd,
+    ]),
+  ).toEqual([8, 10]);
   await page.keyboard.type('25');
   await expect(input).toHaveValue('2026-12-25');
   await page.keyboard.press('ArrowLeft');
@@ -435,14 +517,24 @@ test('date mask edits individual parts without shifting the other parts', async 
   await expect(input).toHaveValue('2026-__-25');
   await page.keyboard.type('10');
   await page.keyboard.press('Enter');
-  await expect.poll(() => page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-10-25');
+  await expect
+    .poll(() =>
+      page.locator('revo-grid').evaluate((el: any) => el.source[0].date),
+    )
+    .toBe('2026-10-25');
 });
 
-
-test('month-first mask replaces individual date parts and opens the edited date', async ({ page }) => {
+test('month-first mask replaces individual date parts and opens the edited date', async ({
+  page,
+}) => {
   const input = await open(page, '?monthFirst');
   await expect(input).toHaveValue('11/11/2026');
-  expect(await input.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([0, 2]);
+  expect(
+    await input.evaluate((el: HTMLInputElement) => [
+      el.selectionStart,
+      el.selectionEnd,
+    ]),
+  ).toEqual([0, 2]);
   await page.keyboard.type('12');
   await expect(input).toHaveValue('12/11/2026');
   await page.keyboard.press('ArrowRight');
@@ -451,20 +543,28 @@ test('month-first mask replaces individual date parts and opens the edited date'
   await page.locator('.revo-date-toggle').click();
   await expect(page.getByRole('grid', { name: /December 2026/ })).toBeVisible();
   await page.getByRole('gridcell', { name: /25 December 2026/ }).click();
-  await expect.poll(() => page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-12-25');
+  await expect
+    .poll(() =>
+      page.locator('revo-grid').evaluate((el: any) => el.source[0].date),
+    )
+    .toBe('2026-12-25');
 });
 
-
-test('calendar does not block interaction with controls outside the grid', async ({ page }) => {
+test('calendar does not block interaction with controls outside the grid', async ({
+  page,
+}) => {
   const input = await open(page);
   await page.locator('.revo-date-toggle').click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Outside action' }).click({ timeout: 2000 });
+  await page
+    .getByRole('button', { name: 'Outside action' })
+    .click({ timeout: 2000 });
   await expect(page.getByRole('button', { name: 'Clicked' })).toBeFocused();
   await expect(page.getByRole('dialog')).toBeHidden();
-  expect(await page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-11-11');
+  expect(
+    await page.locator('revo-grid').evaluate((el: any) => el.source[0].date),
+  ).toBe('2026-11-11');
 });
-
 
 for (const [query, initial, edited] of [
   ['slashMonth', '11/11/2026', '12/25/2026'],
@@ -478,16 +578,28 @@ for (const [query, initial, edited] of [
     await page.locator('[data-rgrow="0"][data-rgcol="0"]').first().dblclick();
     await input.fill(edited);
     await page.locator('.revo-date-toggle').click();
-    await expect(page.getByRole('grid', { name: /December 2026/ })).toBeVisible();
+    await expect(
+      page.getByRole('grid', { name: /December 2026/ }),
+    ).toBeVisible();
     await page.getByRole('gridcell', { name: /25 December 2026/ }).click();
-    await expect.poll(() => page.locator('revo-grid').evaluate((el: any) => el.source[0].date)).toBe('2026-12-25');
+    await expect
+      .poll(() =>
+        page.locator('revo-grid').evaluate((el: any) => el.source[0].date),
+      )
+      .toBe('2026-12-25');
   });
 }
 
-test('appendTo associates the date with a form that has no id', async ({ page }) => {
+test('appendTo associates the date with a form that has no id', async ({
+  page,
+}) => {
   const input = await open(page, '?calendar&legacy&noFormId');
   const form = page.locator('form');
-  expect(await form.evaluate(el => new FormData(el as HTMLFormElement).get('start-date'))).toBe('2026-11-11');
+  expect(
+    await form.evaluate((el) =>
+      new FormData(el as HTMLFormElement).get('start-date'),
+    ),
+  ).toBe('2026-11-11');
   await page.keyboard.press('Escape');
   await input.press('Escape');
   await expect(form.locator('input[name="start-date"]')).toHaveCount(0);

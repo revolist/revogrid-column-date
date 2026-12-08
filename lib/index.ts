@@ -14,4 +14,3 @@ export default class ColumnType {
 if (typeof window !== 'undefined') {
   (window as any).RevoColumnType = ColumnType;
 }
-
